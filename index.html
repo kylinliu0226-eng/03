@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能仓储管理系统</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --background: #ffffff;
+            --foreground: #0a0a0a;
+            --card: #ffffff;
+            --card-foreground: #0a0a0a;
+            --primary: #030213;
+            --primary-foreground: #ffffff;
+            --secondary: #f3f3f5;
+            --secondary-foreground: #030213;
+            --muted: #ececf0;
+            --muted-foreground: #717182;
+            --accent: #e9ebef;
+            --accent-foreground: #030213;
+            --destructive: #d4183d;
+            --destructive-foreground: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --input: transparent;
+            --input-background: #f3f3f5;
+            --ring: #b3b3b3;
+            --radius: 0.625rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(to bottom right, #f8fafc, #f1f5f9);
+            color: var(--foreground);
+            line-height: 1.5;
+        }
+
+        h1 { font-size: 1.875rem; font-weight: 500; }
+        h2 { font-size: 1.5rem; font-weight: 500; }
+        h3 { font-size: 1.25rem; font-weight: 500; }
+        h4 { font-size: 1rem; font-weight: 500; }
+        p, label, input, button { font-size: 1rem; }
+        
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: calc(var(--radius) - 2px);
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .button-primary {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .button-primary:hover {
+            opacity: 0.9;
+        }
+
+        .button-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--foreground);
+        }
+
+        .button-outline:hover {
+            background: var(--accent);
+        }
+
+        .input {
+            display: flex;
+            height: 2.5rem;
+            width: 100%;
+            border-radius: calc(var(--radius) - 2px);
+            border: 1px solid var(--border);
+            background: var(--input-background);
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            outline: none;
+        }
+
+        .input:focus {
+            outline: 2px solid var(--ring);
+            outline-offset: 2px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: calc(var(--radius) - 2px);
+            padding: 0.125rem 0.625rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .badge-default {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .badge-secondary {
+            background: var(--secondary);
+            color: var(--secondary-foreground);
+        }
+
+        .badge-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+        }
+
+        .badge-destructive {
+            background: var(--destructive);
+            color: var(--destructive-foreground);
+        }
+
+        .alert {
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .alert-default {
+            background: #f0f9ff;
+            border-color: #bae6fd;
+            color: #075985;
+        }
+
+        .alert-destructive {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .table {
+            width: 100%;
+            caption-side: bottom;
+            font-size: 0.875rem;
+        }
+
+        .table thead {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table th {
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 500;
+            color: var(--muted-foreground);
+        }
+
+        .table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background: var(--accent);
+        }
+
+        .tabs-list {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: calc(var(--radius) - 2px);
+            background: var(--muted);
+            padding: 0.25rem;
+            color: var(--muted-foreground);
+            width: 100%;
+        }
+
+        .tabs-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            border-radius: calc(var(--radius) - 4px);
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            flex: 1;
+            gap: 0.5rem;
+        }
+
+        .tabs-trigger:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .tabs-trigger.active {
+            background: white;
+            color: var(--foreground);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .tabs-content {
+            display: none;
+        }
+
+        .tabs-content.active {
+            display: block;
+        }
+
+        .dialog-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dialog-content {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            max-width: 32rem;
+            width: 90%;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            min-width: 20rem;
+            animation: slideIn 0.3s ease-out;
+            display: flex;
+            gap: 0.75rem;
+            align-items: start;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-success {
+            border-left: 4px solid #22c55e;
+        }
+
+        .toast-error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .toast-warning {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .toast-info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .scroll-area {
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .scroll-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scroll-area::-webkit-scrollbar-track {
+            background: var(--muted);
+            border-radius: 4px;
+        }
+
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: var(--muted-foreground);
+            border-radius: 4px;
+        }
+
+        .icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .icon-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .icon-lg {
+            width: 2rem;
+            height: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Icons (简化版SVG)
+        const Icon = ({ name, className = "" }) => {
+            const icons = {
+                warehouse: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>,
+                package: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>,
+                shield: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>,
+                send: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>,
+                bell: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>,
+                scan: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>,
+                check: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
+                x: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
+                alert: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>,
+                info: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
+            };
+            return icons[name] || null;
+        };
+
+        // 数据和工具函数
+        const mockOrders = [
+            {
+                id: '1',
+                orderNumber: 'ORD-2025-001',
+                customerType: 'large',
+                priority: 'luxury',
+                route: 'europe',
+                products: [
+                    { id: 'p1', sku: 'SKU-LUX-001', name: '奢侈品手袋', barcode: '1234567890123', quantity: 1 },
+                    { id: 'p2', sku: 'SKU-LUX-002', name: '高档手表', barcode: '1234567890124', quantity: 1 },
+                ],
+                status: 'pending',
+                eprLabel: 'EPR-EU-12345',
+                createdAt: new Date('2025-11-07T08:00:00'),
+                updatedAt: new Date('2025-11-07T08:00:00'),
+            },
+            {
+                id: '2',
+                orderNumber: 'ORD-2025-002',
+                customerType: 'micro',
+                priority: 'standard',
+                route: 'europe',
+                products: [
+                    { id: 'p3', sku: 'SKU-STD-001', name: '普通服装', barcode: '1234567890125', quantity: 2 },
+                ],
+                status: 'pending',
+                eprLabel: 'EPR-EU-12346',
+                createdAt: new Date('2025-11-07T09:00:00'),
+                updatedAt: new Date('2025-11-07T09:00:00'),
+            },
+            {
+                id: '3',
+                orderNumber: 'ORD-2025-003',
+                customerType: 'large',
+                priority: 'urgent',
+                route: 'america',
+                products: [
+                    { id: 'p4', sku: 'SKU-URG-001', name: '紧急配件', barcode: '1234567890126', quantity: 5 },
+                ],
+                status: 'pending',
+                createdAt: new Date('2025-11-07T10:00:00'),
+                updatedAt: new Date('2025-11-07T10:00:00'),
+            },
+            {
+                id: '4',
+                orderNumber: 'ORD-2025-004',
+                customerType: 'micro',
+                priority: 'standard',
+                route: 'asia',
+                products: [
+                    { id: 'p5', sku: 'SKU-STD-002', name: '电子产品', barcode: '1234567890127', quantity: 1 },
+                ],
+                status: 'received',
+                createdAt: new Date('2025-11-07T07:00:00'),
+                updatedAt: new Date('2025-11-07T07:30:00'),
+            },
+        ];
+
+        const validEPRLabels = ['EPR-EU-12345', 'EPR-EU-12346', 'EPR-EU-12347', 'EPR-EU-12348'];
+        const validBarcodes = {
+            '1234567890123': 'SKU-LUX-001',
+            '1234567890124': 'SKU-LUX-002',
+            '1234567890125': 'SKU-STD-001',
+            '1234567890126': 'SKU-URG-001',
+            '1234567890127': 'SKU-STD-002',
+        };
+
+        const statusTranslation = {
+            pending: '待处理',
+            received: '已入库',
+            verified: '已验证',
+            sorting: '分拣中',
+            ready_to_ship: '待出库',
+            shipped: '已出库'
+        };
+
+        const getStatusLabel = (status) => statusTranslation[status] || status;
+
+        // Toast组件
+        const ToastContainer = ({ toasts, onRemove }) => (
+            <div className="toast-container">
+                {toasts.map(toast => (
+                    <div key={toast.id} className={`toast toast-${toast.type}`}>
+                        <Icon name={toast.type === 'success' ? 'check' : toast.type === 'error' ? 'x' : toast.type === 'warning' ? 'alert' : 'info'} className="icon" />
+                        <div style={{ flex: 1 }}>
+                            <p style={{ fontWeight: 500 }}>{toast.message}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        );
+
+        // Dialog组件
+        const Dialog = ({ open, onClose, title, children, footer }) => {
+            if (!open) return null;
+            return (
+                <div className="dialog-overlay" onClick={onClose}>
+                    <div className="dialog-content" onClick={e => e.stopPropagation()}>
+                        <div style={{ marginBottom: '1rem' }}>
+                            <h3>{title}</h3>
+                        </div>
+                        <div style={{ marginBottom: '1.5rem' }}>
+                            {children}
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                            {footer}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 入库扫描组件
+        const InboundScanning = ({ orders, onOrderUpdate, onNotify }) => {
+            const [barcode, setBarcode] = useState('');
+            const [orderNumber, setOrderNumber] = useState('');
+            const [scanResult, setScanResult] = useState(null);
+            const [showErrorDialog, setShowErrorDialog] = useState(false);
+            const [errorMessage, setErrorMessage] = useState('');
+
+            const handleScan = () => {
+                if (!barcode || !orderNumber) {
+                    onNotify('请输入条码和订单号', 'error');
+                    return;
+                }
+
+                const order = orders.find(o => o.orderNumber === orderNumber);
+                if (!order) {
+                    setErrorMessage('订单不存在，请检查订单号');
+                    setShowErrorDialog(true);
+                    return;
+                }
+
+                const scannedSKU = validBarcodes[barcode];
+                if (!scannedSKU) {
+                    setErrorMessage('无效的条码');
+                    setShowErrorDialog(true);
+                    return;
+                }
+
+                const productInOrder = order.products.find(p => p.sku === scannedSKU);
+                if (!productInOrder) {
+                    setErrorMessage('SKU与订单不符，禁止入库');
+                    setShowErrorDialog(true);
+                    setScanResult({ success: false, message: 'SKU不匹配' });
+                    return;
+                }
+
+                setScanResult({
+                    success: true,
+                    message: '校验成功，入库完成',
+                    data: { sku: scannedSKU, product: productInOrder }
+                });
+
+                onOrderUpdate(order.id, { status: 'received', updatedAt: new Date() });
+                onNotify(`订单 ${orderNumber} 入库成功`, 'success');
+
+                setTimeout(() => {
+                    setBarcode('');
+                    setOrderNumber('');
+                    setScanResult(null);
+                }, 2000);
+            };
+
+            return (
+                <div className="card" style={{ padding: '1.5rem' }}>
+                    <div style={{ marginBottom: '1.5rem' }}>
+                        <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                            <Icon name="package" className="icon" />
+                            入库扫描
+                        </h3>
+                        <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+                            扫描货物条码，校验SKU与订单一致性
+                        </p>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '0.5rem' }}>订单号</label>
+                            <input
+                                className="input"
+                                placeholder="输入订单号 (如: ORD-2025-001)"
+                                value={orderNumber}
+                                onChange={e => setOrderNumber(e.target.value)}
+                                onKeyPress={e => e.key === 'Enter' && handleScan()}
+                            />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '0.5rem' }}>货物条码</label>
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                <input
+                                    className="input"
+                                    placeholder="扫描或输入条码 (如: 1234567890123)"
+                                    value={barcode}
+                                    onChange={e => setBarcode(e.target.value)}
+                                    onKeyPress={e => e.key === 'Enter' && handleScan()}
+                                />
+                                <button className="button button-primary" onClick={handleScan}>
+                                    <Icon name="scan" className="icon-sm" style={{ marginRight: '0.5rem' }} />
+                                    扫描
+                                </button>
+                            </div>
+                        </div>
+                        {scanResult && (
+                            <div className={`alert ${scanResult.success ? 'alert-default' : 'alert-destructive'}`}>
+                                <Icon name={scanResult.success ? 'check' : 'x'} className="icon" />
+                                <div>
+                                    {scanResult.message}
+                                    {scanResult.data && (
+                                        <div style={{ marginTop: '0.5rem' }}>
+                                            <span className="badge badge-default">{scanResult.data.sku}</span>
+                                            <span style={{ marginLeft: '0.5rem' }}>{scanResult.data.product.name}</span>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                        <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
+                            <p style={{ fontSize: '0.875rem', color: 'var(--muted-foreground)' }}>
+                                💡 提示：扫描条码后系统将自动校验SKU与订单的一致性
+                            </p>
+                        </div>
+                    </div>
+                    <Dialog
+                        open={showErrorDialog}
+                        onClose={() => setShowErrorDialog(false)}
+                        title={<span style={{ color: '#dc2626', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <Icon name="x" className="icon" />
+                            入库失败
+                        </span>}
+                        footer={
+                            <button className="button button-primary" onClick={() => setShowErrorDialog(false)}>
+                                返回重新扫码
+                            </button>
+                        }
+                    >
+                        <p>{errorMessage}</p>
+                    </Dialog>
+                </div>
+            );
+        };
+
+        // EPR校验组件
+        const EPRValidation = ({ orders, onNotify }) => {
+            const [eprLabel, setEprLabel] = useState('');
+            const [validationResult, setValidationResult] = useState(null);
+
+            const europeOrders = orders.filter(o => o.route === 'europe');
+
+            const handleValidate = () => {
+                if (!eprLabel) {
+                    onNotify('请输入EPR标签编号', 'error');
+                    return;
+                }
+
+                const order = europeOrders.find(o => o.eprLabel === eprLabel);
+
+                if (!order) {
+                    setValidationResult({
+                        success: false,
+                        message: 'EPR标签未找到对应订单'
+                    });
+                    return;
+                }
+
+                const isValid = validEPRLabels.includes(eprLabel);
+
+                if (!isValid) {
+                    if (order.customerType === 'micro') {
+                        onNotify('EPR标签校验失败，已通知运营协助修正', 'warning');
+                        setValidationResult({
+                            success: false,
+                            message: 'EPR标签编号无效，已通知运营团队处理（客户无感知）',
+                            order
+                        });
+                    } else {
+                        onNotify('EPR标签校验失败', 'error');
+                        setValidationResult({
+                            success: false,
+                            message: 'EPR标签编号无效，请联系运营',
+                            order
+                        });
+                    }
+                } else {
+                    onNotify('EPR标签校验成功', 'success');
+                    setValidationResult({
+                        success: true,
+                        message: 'EPR标签校验通过',
+                        order
+                    });
+                }
+
+                setTimeout(() => {
+                    setEprLabel('');
+                    setValidationResult(null);
+                }, 3000);
+            };
+
+            return (
+                <div className="card" style={{ padding: '1.5rem' }}>
+                    <div style={{ marginBottom: '1.5rem' }}>
+                        <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                            <Icon name="shield" className="icon" />
+                            EPR标签校验（欧洲线路专属）
+                        </h3>
+                        <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+                            验证欧洲订单的EPR标签编号
+                        </p>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '0.5rem' }}>EPR标签编号</label>
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                <input
+                                    className="input"
+                                    placeholder="输入EPR标签 (如: EPR-EU-12345)"
+                                    value={eprLabel}
+                                    onChange={e => setEprLabel(e.target.value)}
+                                    onKeyPress={e => e.key === 'Enter' && handleValidate()}
+                                />
+                                <button className="button button-primary" onClick={handleValidate}>
+                                    验证
+                                </button>
+                            </div>
+                        </div>
+                        {validationResult && (
+                            <div style={{
+                                padding: '1rem',
+                                borderRadius: 'var(--radius)',
+                                border: '1px solid',
+                                backgroundColor: validationResult.success ? '#f0fdf4' : '#fffbeb',
+                                borderColor: validationResult.success ? '#bbf7d0' : '#fde68a'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'start', gap: '0.75rem' }}>
+                                    <Icon name={validationResult.success ? 'check' : 'alert'} className="icon" style={{ color: validationResult.success ? '#16a34a' : '#d97706' }} />
+                                    <div style={{ flex: 1 }}>
+                                        <p style={{ color: validationResult.success ? '#166534' : '#92400e' }}>
+                                            {validationResult.message}
+                                        </p>
+                                        {validationResult.order && (
+                                            <div style={{ marginTop: '0.5rem', fontSize: '0.875rem' }}>
+                                                <p>订单号: <span className="badge badge-outline">{validationResult.order.orderNumber}</span></p>
+                                                <p>客户类型: {validationResult.order.customerType === 'micro' ? '微型客户' : '大型客户'}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
+                            <h4 style={{ marginBottom: '0.75rem' }}>欧洲线路订单列表</h4>
+                            <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}>
+                                <table className="table">
+                                    <thead>
+                                        <tr>
+                                            <th>订单号</th>
+                                            <th>EPR标签</th>
+                                            <th>客户类型</th>
+                                            <th>状态</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {europeOrders.length > 0 ? europeOrders.map(order => (
+                                            <tr key={order.id}>
+                                                <td>{order.orderNumber}</td>
+                                                <td><span className="badge badge-secondary">{order.eprLabel}</span></td>
+                                                <td>{order.customerType === 'micro' ? '微型客户' : '大型客户'}</td>
+                                                <td><span className="badge badge-default">{getStatusLabel(order.status)}</span></td>
+                                            </tr>
+                                        )) : (
+                                            <tr>
+                                                <td colSpan="4" style={{ textAlign: 'center', color: 'var(--muted-foreground)' }}>
+                                                    暂无欧洲线路订单
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 分拣管理组件
+        const SortingManagement = ({ orders, onOrderUpdate, onNotify }) => {
+            const [selectedOrder, setSelectedOrder] = useState(null);
+            const [scanBarcode, setScanBarcode] = useState('');
+            const [showAnomalyDialog, setShowAnomalyDialog] = useState(false);
+            const [anomalyMessage, setAnomalyMessage] = useState('');
+
+            const sortableOrders = orders.filter(o => o.status === 'received' || o.status === 'verified');
+
+            const getPriorityWeight = (priority) => {
+                switch (priority) {
+                    case 'luxury': return 3;
+                    case 'urgent': return 2;
+                    case 'standard': return 1;
+                    default: return 0;
+                }
+            };
+
+            const sortedOrders = [...sortableOrders].sort((a, b) => getPriorityWeight(b.priority) - getPriorityWeight(a.priority));
+
+            const assignStation = (order) => {
+                let station = 1;
+                if (order.priority === 'luxury' && order.customerType === 'large') {
+                    station = 1;
+                } else if (order.priority === 'urgent') {
+                    station = 2;
+                } else {
+                    station = Math.floor(Math.random() * 5) + 3;
+                }
+
+                onOrderUpdate(order.id, {
+                    assignedStation: station,
+                    status: 'sorting',
+                    updatedAt: new Date()
+                });
+                setSelectedOrder({ ...order, assignedStation: station, status: 'sorting' });
+                onNotify(`订单 ${order.orderNumber} 已分配至 ${station} 号工位`, 'success');
+            };
+
+            const verifyScan = () => {
+                if (!selectedOrder || !scanBarcode) {
+                    onNotify('请选择订单并输入条码', 'error');
+                    return;
+                }
+
+                const scannedSKU = validBarcodes[scanBarcode];
+                if (!scannedSKU) {
+                    setAnomalyMessage('无效的条码');
+                    setShowAnomalyDialog(true);
+                    return;
+                }
+
+                const productInOrder = selectedOrder.products.find(p => p.sku === scannedSKU);
+                if (!productInOrder) {
+                    setAnomalyMessage(`SKU不符：扫描到 ${scannedSKU}，但订单中不存在此SKU`);
+                    setShowAnomalyDialog(true);
+
+                    if (selectedOrder.customerType === 'micro') {
+                        onNotify(`已发送错发预警短信至客户（订单号：${selectedOrder.orderNumber}）`, 'warning');
+                    }
+                    return;
+                }
+
+                onNotify('分拣验证成功', 'success');
+                setScanBarcode('');
+            };
+
+            const completeSorting = () => {
+                if (!selectedOrder) return;
+
+                onOrderUpdate(selectedOrder.id, {
+                    status: 'ready_to_ship',
+                    updatedAt: new Date()
+                });
+                onNotify(`订单 ${selectedOrder.orderNumber} 已标记为"待出库"，出库单已推送至配送商`, 'success');
+                setSelectedOrder(null);
+                setScanBarcode('');
+            };
+
+            const handleAnomalyAction = () => {
+                if (!selectedOrder) return;
+
+                if (selectedOrder.customerType === 'micro') {
+                    onNotify('仓储团队将代为处理异常，客户已收到预警通知', 'info');
+                } else {
+                    onNotify('请联系客户确认订单详情', 'warning');
+                }
+                setShowAnomalyDialog(false);
+                setScanBarcode('');
+            };
+
+            return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    <div className="card" style={{ padding: '1.5rem' }}>
+                        <div style={{ marginBottom: '1.5rem' }}>
+                            <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                <Icon name="package" className="icon" />
+                                分拣管理
+                            </h3>
+                            <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+                                按订单优先级分配工位并执行分拣
+                            </p>
+                        </div>
+                        <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}>
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>订单号</th>
+                                        <th>优先级</th>
+                                        <th>客户类型</th>
+                                        <th>工位</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {sortedOrders.length > 0 ? sortedOrders.map(order => (
+                                        <tr key={order.id}>
+                                            <td>{order.orderNumber}</td>
+                                            <td>
+                                                <span className={`badge ${order.priority === 'luxury' ? 'badge-default' : order.priority === 'urgent' ? 'badge-destructive' : 'badge-secondary'}`}>
+                                                    {order.priority === 'luxury' ? '奢侈品' : order.priority === 'urgent' ? '紧急' : '标准'}
+                                                </span>
+                                            </td>
+                                            <td>{order.customerType === 'micro' ? '微型客户' : '大型客户'}</td>
+                                            <td>{order.assignedStation ? `${order.assignedStation}号工位` : '-'}</td>
+                                            <td><span className="badge badge-outline">{getStatusLabel(order.status)}</span></td>
+                                            <td>
+                                                {!order.assignedStation ? (
+                                                    <button className="button button-primary" style={{ fontSize: '0.75rem', padding: '0.25rem 0.75rem' }} onClick={() => assignStation(order)}>
+                                                        分配工位
+                                                    </button>
+                                                ) : (
+                                                    <button className="button button-outline" style={{ fontSize: '0.75rem', padding: '0.25rem 0.75rem' }} onClick={() => setSelectedOrder(order)}>
+                                                        执行分拣
+                                                    </button>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    )) : (
+                                        <tr>
+                                            <td colSpan="6" style={{ textAlign: 'center', color: 'var(--muted-foreground)' }}>
+                                                暂无待分拣订单
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {selectedOrder && (
+                        <div className="card" style={{ padding: '1.5rem' }}>
+                            <div style={{ marginBottom: '1rem' }}>
+                                <h3>分拣执行 - {selectedOrder.orderNumber}</h3>
+                                <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+                                    工位: {selectedOrder.assignedStation}号 | 客户类型: {selectedOrder.customerType === 'micro' ? '微型客户' : '大型客户'}
+                                </p>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                                <div>
+                                    <label style={{ display: 'block', marginBottom: '0.5rem' }}>订单商品</label>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                                        {selectedOrder.products.map(product => (
+                                            <div key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}>
+                                                <div>
+                                                    <p>{product.name}</p>
+                                                    <p style={{ fontSize: '0.875rem', color: 'var(--muted-foreground)' }}>SKU: {product.sku}</p>
+                                                </div>
+                                                <span className="badge badge-default">数量: {product.quantity}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', marginBottom: '0.5rem' }}>扫描货物条码</label>
+                                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                        <input
+                                            className="input"
+                                            placeholder="扫描条码进行核验"
+                                            value={scanBarcode}
+                                            onChange={e => setScanBarcode(e.target.value)}
+                                            onKeyPress={e => e.key === 'Enter' && verifyScan()}
+                                        />
+                                        <button className="button button-primary" onClick={verifyScan}>
+                                            核验
+                                        </button>
+                                    </div>
+                                </div>
+                                <div style={{ display: 'flex', gap: '0.5rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
+                                    <button className="button button-primary" style={{ flex: 1 }} onClick={completeSorting}>
+                                        <Icon name="check" className="icon-sm" style={{ marginRight: '0.5rem' }} />
+                                        完成分拣
+                                    </button>
+                                    <button className="button button-outline" onClick={() => setSelectedOrder(null)}>
+                                        取消
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <Dialog
+                        open={showAnomalyDialog}
+                        onClose={() => setShowAnomalyDialog(false)}
+                        title={<span style={{ color: '#d97706', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <Icon name="alert" className="icon" />
+                            分拣异常
+                        </span>}
+                        footer={
+                            <button className="button button-primary" onClick={handleAnomalyAction}>
+                                确认处理
+                            </button>
+                        }
+                    >
+                        <p style={{ marginBottom: '1rem' }}>{anomalyMessage}</p>
+                        {selectedOrder?.customerType === 'micro' && (
+                            <div style={{ backgroundColor: '#dbeafe', padding: '0.75rem', borderRadius: 'var(--radius)', border: '1px solid #93c5fd' }}>
+                                <p style={{ color: '#1e3a8a', fontSize: '0.875rem' }}>
+                                    📱 微型客户将收到"错发预警"短信/系统通知（含订单号），仓储团队将代为处理，客户无详情查看权限。
+                                </p>
+                            </div>
+                        )}
+                    </Dialog>
+                </div>
+            );
+        };
+
+        // 出库通知组件
+        const OutboundNotification = ({ orders, onOrderUpdate, onNotify }) => {
+            const readyToShipOrders = orders.filter(o => o.status === 'ready_to_ship');
+            const shippedOrders = orders.filter(o => o.status === 'shipped');
+
+            const handleShipOrder = (order) => {
+                onOrderUpdate(order.id, {
+                    status: 'shipped',
+                    updatedAt: new Date()
+                });
+
+                if (order.customerType === 'micro') {
+                    onNotify(`已向微型客户发送"已出库"基础通知 - 订单号: ${order.orderNumber}`, 'success');
+                } else {
+                    onNotify(`已向大型客户发送详细出库通知 - 订单号: ${order.orderNumber}`, 'success');
+                }
+            };
+
+            return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    <div className="card" style={{ padding: '1.5rem' }}>
+                        <div style={{ marginBottom: '1.5rem' }}>
+                            <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                <Icon name="send" className="icon" />
+                                待出库订单
+                            </h3>
+                            <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+                                待推送至末端配送商的订单
+                            </p>
+                        </div>
+                        <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}>
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>订单号</th>
+                                        <th>客户类型</th>
+                                        <th>线路</th>
+                                        <th>商品数</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {readyToShipOrders.length > 0 ? readyToShipOrders.map(order => (
+                                        <tr key={order.id}>
+                                            <td>{order.orderNumber}</td>
+                                            <td>
+                                                <span className={`badge ${order.customerType === 'micro' ? 'badge-secondary' : 'badge-default'}`}>
+                                                    {order.customerType === 'micro' ? '微型客户' : '大型客户'}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span className="badge badge-outline">
+                                                    {order.route === 'europe' ? '欧洲' : order.route === 'america' ? '美洲' : '亚洲'}
+                                                </span>
+                                            </td>
+                                            <td>{order.products.length}</td>
+                                            <td>
+                                                <button className="button button-primary" style={{ fontSize: '0.75rem', padding: '0.25rem 0.75rem' }} onClick={() => handleShipOrder(order)}>
+                                                    <Icon name="send" className="icon-sm" style={{ marginRight: '0.5rem' }} />
+                                                    推送出库
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    )) : (
+                                        <tr>
+                                            <td colSpan="5" style={{ textAlign: 'center', color: 'var(--muted-foreground)' }}>
+                                                暂无待出库订单
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div className="card" style={{ padding: '1.5rem' }}>
+                        <div style={{ marginBottom: '1.5rem' }}>
+                            <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                <Icon name="check" className="icon" />
+                                已出库订单
+                            </h3>
+                            <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+                                已推送通知给客户的订单
+                            </p>
+                        </div>
+                        <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}>
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>订单号</th>
+                                        <th>客户类型</th>
+                                        <th>通知类型</th>
+                                        <th>出库时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {shippedOrders.length > 0 ? shippedOrders.map(order => (
+                                        <tr key={order.id}>
+                                            <td>{order.orderNumber}</td>
+                                            <td>{order.customerType === 'micro' ? '微型客户' : '大型客户'}</td>
+                                            <td>
+                                                {order.customerType === 'micro' ? (
+                                                    <span className="badge badge-secondary">基础通知</span>
+                                                ) : (
+                                                    <span className="badge badge-default">详细通知</span>
+                                                )}
+                                            </td>
+                                            <td>{order.updatedAt.toLocaleString('zh-CN')}</td>
+                                        </tr>
+                                    )) : (
+                                        <tr>
+                                            <td colSpan="4" style={{ textAlign: 'center', color: 'var(--muted-foreground)' }}>
+                                                暂无已出库订单
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                        {shippedOrders.length > 0 && (
+                            <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: '#dbeafe', borderRadius: 'var(--radius)', border: '1px solid #93c5fd' }}>
+                                <div style={{ display: 'flex', alignItems: 'start', gap: '0.5rem' }}>
+                                    <Icon name="bell" className="icon" style={{ color: '#1e40af' }} />
+                                    <div style={{ fontSize: '0.875rem', color: '#1e3a8a' }}>
+                                        <p style={{ marginBottom: '0.5rem' }}>通知内容说明：</p>
+                                        <ul style={{ listStyle: 'disc', marginLeft: '1.25rem' }}>
+                                            <li>微型客户：接收"已出库"基础短信/系统通知</li>
+                                            <li>大型客户：接收详细出库信息，包含物流跟踪号、配送商信息等</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // 通知中心组件
+        const NotificationCenter = ({ notifications }) => {
+            const getIcon = (type) => {
+                switch (type) {
+                    case 'success': return 'check';
+                    case 'error': return 'x';
+                    case 'warning': return 'alert';
+                    default: return 'info';
+                }
+            };
+
+            const getBgColor = (type) => {
+                switch (type) {
+                    case 'success': return { bg: '#f0fdf4', border: '#bbf7d0', text: '#166534' };
+                    case 'error': return { bg: '#fef2f2', border: '#fecaca', text: '#991b1b' };
+                    case 'warning': return { bg: '#fffbeb', border: '#fde68a', text: '#92400e' };
+                    default: return { bg: '#dbeafe', border: '#93c5fd', text: '#1e3a8a' };
+                }
+            };
+
+            return (
+                <div className="card" style={{ padding: '1.5rem' }}>
+                    <div style={{ marginBottom: '1rem' }}>
+                        <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                            <Icon name="bell" className="icon" />
+                            系统通知
+                            {notifications.filter(n => !n.read).length > 0 && (
+                                <span className="badge badge-destructive" style={{ marginLeft: '0.5rem' }}>
+                                    {notifications.filter(n => !n.read).length}
+                                </span>
+                            )}
+                        </h3>
+                        <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+                            实时系统消息和操作通知
+                        </p>
+                    </div>
+                    <div className="scroll-area">
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                            {notifications.length > 0 ? notifications.map(notification => {
+                                const colors = getBgColor(notification.type);
+                                return (
+                                    <div
+                                        key={notification.id}
+                                        style={{
+                                            padding: '0.75rem',
+                                            borderRadius: 'var(--radius)',
+                                            border: `1px solid ${colors.border}`,
+                                            backgroundColor: colors.bg
+                                        }}
+                                    >
+                                        <div style={{ display: 'flex', alignItems: 'start', gap: '0.75rem' }}>
+                                            <Icon name={getIcon(notification.type)} className="icon" />
+                                            <div style={{ flex: 1 }}>
+                                                <p style={{ fontSize: '0.875rem' }}>{notification.message}</p>
+                                                <p style={{ fontSize: '0.75rem', color: 'var(--muted-foreground)', marginTop: '0.25rem' }}>
+                                                    {notification.timestamp.toLocaleString('zh-CN')}
+                                                </p>
+                                            </div>
+                                            {!notification.read && (
+                                                <div style={{ width: '0.5rem', height: '0.5rem', borderRadius: '50%', backgroundColor: '#3b82f6' }} />
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            }) : (
+                                <p style={{ textAlign: 'center', color: 'var(--muted-foreground)', padding: '2rem 0' }}>
+                                    暂无通知
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 主应用组件
+        const App = () => {
+            const [orders, setOrders] = useState(mockOrders);
+            const [notifications, setNotifications] = useState([]);
+            const [activeTab, setActiveTab] = useState('inbound');
+            const [toasts, setToasts] = useState([]);
+
+            const handleOrderUpdate = (orderId, updates) => {
+                setOrders(prevOrders =>
+                    prevOrders.map(order =>
+                        order.id === orderId ? { ...order, ...updates } : order
+                    )
+                );
+            };
+
+            const handleNotify = (message, type) => {
+                const newNotification = {
+                    id: Date.now().toString(),
+                    type,
+                    title: message,
+                    message,
+                    timestamp: new Date(),
+                    read: false
+                };
+
+                setNotifications(prev => [newNotification, ...prev]);
+
+                // 添加toast
+                const toast = { id: Date.now(), message, type };
+                setToasts(prev => [...prev, toast]);
+                setTimeout(() => {
+                    setToasts(prev => prev.filter(t => t.id !== toast.id));
+                }, 3000);
+            };
+
+            return (
+                <div style={{ minHeight: '100vh' }}>
+                    <div style={{ maxWidth: '90rem', margin: '0 auto', padding: '1.5rem' }}>
+                        <div style={{ marginBottom: '2rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                                <div>
+                                    <h1 style={{ color: '#1e3a8a' }}>智能仓储管理系统</h1>
+                                    <p style={{ color: '#64748b' }}>微型客户版</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+                            <div style={{ gridColumn: 'span 2' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                                    <div className="tabs-list">
+                                        <button
+                                            className={`tabs-trigger ${activeTab === 'inbound' ? 'active' : ''}`}
+                                            onClick={() => setActiveTab('inbound')}
+                                        >
+                                            <Icon name="package" className="icon-sm" />
+                                            入库扫描
+                                        </button>
+                                        <button
+                                            className={`tabs-trigger ${activeTab === 'epr' ? 'active' : ''}`}
+                                            onClick={() => setActiveTab('epr')}
+                                        >
+                                            <Icon name="shield" className="icon-sm" />
+                                            EPR校验
+                                        </button>
+                                        <button
+                                            className={`tabs-trigger ${activeTab === 'sorting' ? 'active' : ''}`}
+                                            onClick={() => setActiveTab('sorting')}
+                                        >
+                                            <Icon name="package" className="icon-sm" />
+                                            分拣管理
+                                        </button>
+                                        <button
+                                            className={`tabs-trigger ${activeTab === 'outbound' ? 'active' : ''}`}
+                                            onClick={() => setActiveTab('outbound')}
+                                        >
+                                            <Icon name="send" className="icon-sm" />
+                                            出库通知
+                                        </button>
+                                    </div>
+
+                                    <div className={`tabs-content ${activeTab === 'inbound' ? 'active' : ''}`}>
+                                        <InboundScanning
+                                            orders={orders}
+                                            onOrderUpdate={handleOrderUpdate}
+                                            onNotify={handleNotify}
+                                        />
+                                    </div>
+
+                                    <div className={`tabs-content ${activeTab === 'epr' ? 'active' : ''}`}>
+                                        <EPRValidation
+                                            orders={orders}
+                                            onNotify={handleNotify}
+                                        />
+                                    </div>
+
+                                    <div className={`tabs-content ${activeTab === 'sorting' ? 'active' : ''}`}>
+                                        <SortingManagement
+                                            orders={orders}
+                                            onOrderUpdate={handleOrderUpdate}
+                                            onNotify={handleNotify}
+                                        />
+                                    </div>
+
+                                    <div className={`tabs-content ${activeTab === 'outbound' ? 'active' : ''}`}>
+                                        <OutboundNotification
+                                            orders={orders}
+                                            onOrderUpdate={handleOrderUpdate}
+                                            onNotify={handleNotify}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <NotificationCenter notifications={notifications} />
+                            </div>
+                        </div>
+                    </div>
+
+                    <ToastContainer toasts={toasts} />
+                </div>
+            );
+        };
+
+        // 渲染应用
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
